@@ -1,0 +1,876 @@
+.<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vera — Alcore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:         #0f1117;
+    --bg2:        #161820;
+    --bg3:        #1c1f2b;
+    --border:     rgba(255,255,255,0.07);
+    --border-h:   rgba(255,255,255,0.14);
+    --gold:       #c9a96e;
+    --gold-faint: rgba(201,169,110,0.07);
+    --gold-glow:  rgba(201,169,110,0.15);
+    --text:       #f0ede6;
+    --text-2:     #9a9589;
+    --text-3:     #52504c;
+    --serif:      'DM Serif Display', Georgia, serif;
+    --sans:       'DM Sans', system-ui, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .glow-orb { position: fixed; border-radius: 50%; pointer-events: none; z-index: 0; filter: blur(90px); }
+  .glow-orb-1 { width:600px; height:600px; background:radial-gradient(circle,rgba(201,169,110,0.35) 0%,transparent 70%); top:-180px; left:-180px; opacity:0.28; }
+  .glow-orb-2 { width:500px; height:500px; background:radial-gradient(circle,rgba(120,100,200,0.2) 0%,transparent 70%); top:40vh; right:-160px; opacity:0.18; }
+  .glow-orb-3 { width:700px; height:400px; background:radial-gradient(ellipse,rgba(201,169,110,0.18) 0%,transparent 70%); bottom:20vh; left:50%; transform:translateX(-50%); opacity:0.22; }
+
+  nav { position:sticky; top:0; z-index:100; background:rgba(15,17,23,0.88); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border-bottom:1px solid var(--border); }
+  .nav-inner { max-width:920px; margin:0 auto; padding:0 28px; height:62px; display:flex; align-items:center; justify-content:space-between; position:relative; z-index:1; }
+  .nav-brand { font-family:var(--serif); font-size:22px; color:var(--text); letter-spacing:0.01em; }
+  .nav-brand em { font-style:normal; color:var(--gold); }
+
+  .wrap { max-width:920px; margin:0 auto; padding:0 28px; position:relative; z-index:1; }
+
+  .hero { min-height:calc(100vh - 62px); display:flex; flex-direction:column; justify-content:flex-start; padding-top:72px; position:relative; }
+  .eyebrow { font-size:11px; font-weight:500; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold); margin-bottom:20px; opacity:0.8; display:flex; align-items:center; gap:10px; }
+  .eyebrow::before { content:''; width:20px; height:1px; background:var(--gold); opacity:0.5; }
+  h1 { font-family:var(--serif); font-size:clamp(26px,4vw,42px); font-weight:400; line-height:1.2; color:var(--text); max-width:700px; margin-bottom:20px; letter-spacing:-0.015em; }
+  h1 em { font-style:italic; color:var(--gold); }
+  .hero-sub { font-size:15px; font-weight:300; color:var(--text-2); max-width:460px; line-height:1.8; margin-bottom:30px; }
+
+  .loom-frame { position:relative; width:100%; background:var(--bg2); border:1px solid var(--border); overflow:hidden; margin-bottom:14px; }
+  .loom-frame iframe { display:block; width:100%; border:none; }
+
+  section { padding:84px 0; border-top:1px solid var(--border); position:relative; }
+  .sec-eye { font-size:11px; font-weight:500; letter-spacing:0.13em; text-transform:uppercase; color:var(--gold); margin-bottom:14px; opacity:0.7; display:flex; align-items:center; gap:10px; }
+  .sec-eye::before { content:''; width:16px; height:1px; background:var(--gold); opacity:0.5; }
+  h2 { font-family:var(--serif); font-size:clamp(22px,3vw,32px); font-weight:400; line-height:1.24; color:var(--text); margin-bottom:10px; letter-spacing:-0.012em; }
+  .sec-sub { font-size:14px; font-weight:300; color:var(--text-2); max-width:500px; line-height:1.8; margin-bottom:48px; }
+
+  .tl-outer { display:grid; grid-template-columns:220px 1fr; gap:0 48px; align-items:start; }
+  @media (max-width:680px) { .tl-outer { grid-template-columns:1fr; } .tl-nav { display:none; } }
+
+  .tl-nav { position:sticky; top:100px; }
+  .tl-nav-item { display:flex; align-items:flex-start; gap:12px; padding:14px 0 14px 16px; cursor:pointer; border-left:2px solid var(--border); opacity:0.4; transition:opacity 0.25s,border-color 0.25s; }
+  .tl-nav-item.active { border-left-color:var(--gold); opacity:1; }
+  .tl-nav-item:hover { opacity:0.7; }
+  .tl-nav-label { display:flex; flex-direction:column; gap:2px; }
+  .tl-nav-week { font-size:10px; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-3); }
+  .tl-nav-item.active .tl-nav-week { color:var(--gold); opacity:0.7; }
+  .tl-nav-name { font-size:13px; font-weight:400; color:var(--text-2); line-height:1.35; }
+  .tl-nav-item.active .tl-nav-name { color:var(--text); }
+
+  .tl-cards { display:flex; flex-direction:column; gap:3px; }
+  .tl-card { background:var(--bg2); border:1px solid var(--border); padding:28px 28px 28px 24px; position:relative; overflow:hidden; transition:border-color 0.35s, box-shadow 0.35s; scroll-margin-top:100px; }
+  .tl-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:2px; background:var(--gold); opacity:0; transition:opacity 0.35s; }
+  .tl-card.active { border-color:rgba(201,169,110,0.3); box-shadow:0 0 40px rgba(201,169,110,0.06); }
+  .tl-card.active::before { opacity:0.8; }
+
+  .tl-card-header { display:flex; align-items:flex-start; gap:20px; margin-bottom:18px; }
+  .tl-card-icon { width:64px; height:64px; border-radius:14px; background:var(--gold-faint); border:1px solid rgba(201,169,110,0.14); display:flex; align-items:center; justify-content:center; flex-shrink:0; position:relative; transition:background 0.35s, border-color 0.35s, box-shadow 0.35s; }
+  .tl-card.active .tl-card-icon { background:rgba(201,169,110,0.12); border-color:rgba(201,169,110,0.3); box-shadow:0 0 24px rgba(201,169,110,0.18), inset 0 0 20px rgba(201,169,110,0.06); }
+  .tl-card-icon svg { overflow:visible; }
+  .tl-card-icon svg path, .tl-card-icon svg circle, .tl-card-icon svg rect, .tl-card-icon svg line, .tl-card-icon svg polyline, .tl-card-icon svg ellipse { stroke-dasharray: 300; stroke-dashoffset: 300; transition: stroke-dashoffset 0s, opacity 0.2s; opacity: 0.35; }
+  .tl-card.active .tl-card-icon svg path, .tl-card.active .tl-card-icon svg circle, .tl-card.active .tl-card-icon svg rect, .tl-card.active .tl-card-icon svg line, .tl-card.active .tl-card-icon svg polyline, .tl-card.active .tl-card-icon svg ellipse { stroke-dashoffset: 0; transition: stroke-dashoffset 0.7s cubic-bezier(0.4,0,0.2,1), opacity 0.3s; opacity: 1; }
+
+  .tl-card-title-wrap { display:flex; flex-direction:column; gap:4px; padding-top:4px; }
+  .tl-card-week { font-size:10px; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-3); }
+  .tl-card.active .tl-card-week { color:var(--gold); opacity:0.75; }
+  .tl-card-title { font-family:var(--serif); font-size:21px; font-weight:400; color:var(--text); letter-spacing:-0.01em; line-height:1.2; }
+  .tl-card-items { list-style:none; display:flex; flex-direction:column; gap:10px; }
+  .tl-card-items li { display:flex; gap:12px; font-size:13px; font-weight:300; color:var(--text-2); line-height:1.6; }
+  .tl-card-items li::before { content:'—'; color:var(--gold); opacity:0.4; flex-shrink:0; font-size:10px; margin-top:4px; }
+  .tl-card-tag { display:inline-flex; margin-top:18px; font-size:11px; font-weight:500; letter-spacing:0.07em; text-transform:uppercase; color:var(--gold); background:var(--gold-faint); border:1px solid rgba(201,169,110,0.18); padding:5px 12px; opacity:0; transform:translateY(4px); transition:opacity 0.3s 0.3s, transform 0.3s 0.3s; }
+  .tl-card.active .tl-card-tag { opacity:1; transform:none; }
+
+  .milestone { background:var(--gold-faint); border:1px solid rgba(201,169,110,0.2); padding:20px 24px; margin-top:3px; display:flex; align-items:flex-start; gap:16px; }
+  .milestone-icon { width:40px; height:40px; border-radius:50%; background:rgba(201,169,110,0.12); border:1px solid rgba(201,169,110,0.3); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .milestone-body { display:flex; flex-direction:column; gap:4px; }
+  .milestone-title { font-family:var(--serif); font-size:17px; color:var(--text); letter-spacing:-0.01em; }
+  .milestone-sub { font-size:12px; font-weight:300; color:var(--text-2); line-height:1.6; }
+
+  .stats-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:2px; margin-bottom:2px; }
+  @media (min-width:580px) { .stats-grid { grid-template-columns:repeat(3,1fr); } }
+  .stat-box { background:var(--bg2); border:1px solid var(--border); padding:24px 18px; position:relative; overflow:hidden; transition:border-color 0.2s; }
+  .stat-box:hover { border-color:var(--border-h); }
+  .stat-box::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:var(--gold); opacity:0; transition:opacity 0.2s; }
+  .stat-box:hover::before { opacity:0.4; }
+  .stat-n { font-family:var(--serif); font-size:28px; color:var(--text); line-height:1.05; margin-bottom:7px; }
+  .stat-n em { color:var(--gold); font-style:normal; }
+  .stat-l { font-size:11px; font-weight:300; color:var(--text-2); line-height:1.5; }
+
+  .results { display:flex; flex-direction:column; gap:2px; }
+  .result-card { display:flex; background:var(--bg2); border:1px solid var(--border); overflow:hidden; transition:border-color 0.2s; }
+  .result-card:hover { border-color:var(--border-h); }
+  .result-stripe { width:2px; background:var(--gold); opacity:0.45; flex-shrink:0; }
+  .result-body { padding:16px 20px; }
+  .result-amt { font-family:var(--serif); font-size:19px; color:var(--text); margin-bottom:4px; }
+  .result-detail { font-size:12px; font-weight:300; color:var(--text-2); line-height:1.5; }
+
+  .why-prose { font-size:15px; font-weight:300; color:var(--text-2); line-height:1.85; max-width:680px; }
+  .why-prose p + p { margin-top:18px; }
+  .why-prose strong { color:var(--text); font-weight:500; }
+  .names-row { display:flex; flex-wrap:wrap; gap:8px; margin:28px 0; }
+  .name-chip { font-size:12px; font-weight:400; letter-spacing:0.05em; color:var(--gold); border:1px solid rgba(201,169,110,0.22); background:var(--gold-faint); padding:7px 16px; transition:border-color 0.2s,background 0.2s; }
+  .name-chip:hover { border-color:rgba(201,169,110,0.4); background:rgba(201,169,110,0.1); }
+
+  .why-diagram { margin:0 0 36px; display:grid; grid-template-columns:repeat(3,1fr); gap:2px; }
+  @media (max-width:600px) { .why-diagram { grid-template-columns:1fr; } }
+  .why-block { background:var(--bg2); border:1px solid var(--border); padding:28px 20px 24px; display:flex; flex-direction:column; gap:14px; position:relative; overflow:hidden; transition:border-color 0.2s; }
+  .why-block::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:var(--gold); opacity:0; transition:opacity 0.25s; }
+  .why-block:hover { border-color:var(--border-h); }
+  .why-block:hover::before { opacity:0.4; }
+  .why-icon-wrap { width:100%; height:80px; display:flex; align-items:center; justify-content:center; position:relative; }
+  .why-icon-wrap svg { overflow:visible; }
+  .why-block .draw-path { stroke-dasharray: 400; stroke-dashoffset: 400; transition: stroke-dashoffset 0s; }
+  .why-block.drawn .draw-path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.9s cubic-bezier(0.4,0,0.2,1); }
+  .why-block.drawn .draw-path:nth-child(2) { transition-delay: 0.15s; }
+  .why-block.drawn .draw-path:nth-child(3) { transition-delay: 0.28s; }
+  .why-block.drawn .draw-path:nth-child(4) { transition-delay: 0.40s; }
+  .why-block.drawn .draw-path:nth-child(5) { transition-delay: 0.50s; }
+  .why-block-title { font-family:var(--serif); font-size:16px; color:var(--text); letter-spacing:-0.01em; line-height:1.25; }
+  .why-block-text { font-size:12px; font-weight:300; color:var(--text-2); line-height:1.65; }
+  .why-tail { display:inline-flex; align-items:center; gap:12px; font-size:13px; font-weight:300; font-style:italic; color:var(--text-3); margin-top:24px; }
+  .why-tail::before { content:''; width:24px; height:1px; background:var(--gold); opacity:0.35; flex-shrink:0; }
+
+  .testi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
+  @media (max-width: 600px) { .testi-grid { grid-template-columns: 1fr; } }
+  .testi-card { background: var(--bg2); border: 1px solid var(--border); overflow: hidden; transition: border-color 0.2s; }
+  .testi-card:hover { border-color: var(--border-h); }
+  .testi-video { width: 100%; position: relative; }
+  .testi-video wistia-player { display: block; width: 100%; }
+  .testi-meta { padding: 16px 18px 18px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+  .testi-name { font-family: var(--serif); font-size: 16px; color: var(--text); letter-spacing: -0.01em; }
+  .testi-result { font-size: 13px; font-weight: 500; color: var(--gold); }
+  .testi-type { font-size: 11px; font-weight: 300; color: var(--text-3); letter-spacing: 0.03em; }
+
+  .proof-header { display: flex; align-items: center; justify-content: space-between; margin: 36px 0 16px; }
+  .proof-track-wrap { position: relative; overflow: hidden; margin: 0 -28px; }
+  .proof-fade-left, .proof-fade-right { position: absolute; top: 0; bottom: 0; width: 80px; z-index: 2; pointer-events: none; }
+  .proof-fade-left { left: 0; background: linear-gradient(to right, var(--bg) 0%, transparent 100%); }
+  .proof-fade-right { right: 0; background: linear-gradient(to left, var(--bg) 0%, transparent 100%); }
+  .proof-track { overflow: hidden; cursor: grab; user-select: none; }
+  .proof-track:active { cursor: grabbing; }
+  .proof-strip { display: flex; gap: 10px; padding: 4px 28px 12px; width: max-content; animation: proofScroll 55s linear infinite; }
+  .proof-track:hover .proof-strip, .proof-track.dragging .proof-strip { animation-play-state: paused; }
+  @keyframes proofScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+  .proof-img { height: 200px; width: auto; border-radius: 6px; border: 1px solid var(--border); object-fit: cover; display: block; flex-shrink: 0; transition: border-color 0.2s, transform 0.2s; pointer-events: none; }
+  .proof-img:hover { border-color: rgba(201,169,110,0.3); transform: scale(1.02); }
+
+  .milestone-big { align-items:stretch !important; }
+  .fd { opacity: 0; transition: opacity 0.4s ease; }
+  .fd.drawn { opacity: 1; }
+  path.fd { stroke-dasharray: 400; stroke-dashoffset: 400; transition: stroke-dashoffset 0s, opacity 0.3s; }
+  path.fd.drawn { stroke-dashoffset: 0; transition: stroke-dashoffset 0.7s cubic-bezier(0.4,0,0.2,1), opacity 0.4s ease; }
+  rect.fd, text.fd { stroke-dasharray: none; stroke-dashoffset: 0; transition: opacity 0.5s ease; }
+  .fd:nth-child(1)  { transition-delay: 0s; }
+  .fd:nth-child(2)  { transition-delay: 0.05s; }
+  .fd:nth-child(3)  { transition-delay: 0.1s; }
+  .fd:nth-child(4)  { transition-delay: 0.15s; }
+  .fd:nth-child(5)  { transition-delay: 0.2s; }
+  .fd:nth-child(6)  { transition-delay: 0.25s; }
+  .fd:nth-child(7)  { transition-delay: 0.3s; }
+  .fd:nth-child(8)  { transition-delay: 0.35s; }
+  .fd:nth-child(9)  { transition-delay: 0.4s; }
+  .fd:nth-child(10) { transition-delay: 0.45s; }
+  .fd:nth-child(11) { transition-delay: 0.5s; }
+  .fd:nth-child(12) { transition-delay: 0.55s; }
+  .fd:nth-child(13) { transition-delay: 0.6s; }
+  .fd:nth-child(14) { transition-delay: 0.65s; }
+  .fd:nth-child(15) { transition-delay: 0.7s; }
+  .fd:nth-child(16) { transition-delay: 0.75s; }
+  .fd:nth-child(17) { transition-delay: 0.8s; }
+  .fd:nth-child(18) { transition-delay: 0.85s; }
+  .fd:nth-child(19) { transition-delay: 0.9s; }
+  .fd:nth-child(20) { transition-delay: 0.95s; }
+
+  footer { border-top:1px solid var(--border); padding:22px 0; position:relative; z-index:1; }
+  .footer-inner { max-width:920px; margin:0 auto; padding:0 28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+  .f-brand { font-family:var(--serif); font-size:16px; color:var(--text-3); }
+  .f-brand em { font-style:normal; color:var(--gold); opacity:0.6; }
+  .f-note { font-size:11px; font-weight:300; color:var(--text-3); }
+
+  .r { opacity:0; transform:translateY(18px); transition:opacity 0.55s ease,transform 0.55s ease; }
+  .r.in { opacity:1; transform:none; }
+  .r.d1 { transition-delay:0.08s; }
+  .r.d2 { transition-delay:0.16s; }
+  .r.d3 { transition-delay:0.24s; }
+  .r.d4 { transition-delay:0.32s; }
+
+  @media (max-width:600px) { .hero { padding-top:48px; } h1 { font-size:24px; } .wrap { padding:0 20px; } .tl-card { padding:22px 18px; } }
+</style>
+</head>
+<body>
+
+<div class="glow-orb glow-orb-1"></div>
+<div class="glow-orb glow-orb-2"></div>
+<div class="glow-orb glow-orb-3"></div>
+
+<nav>
+  <div class="nav-inner">
+    <span class="nav-brand">Al<em>core</em></span>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="wrap">
+    <p class="eyebrow r">Prepared for Vera</p>
+    <h1 class="r d1"><em>Vera</em>, this is the system your offer needs if you actually wanna hit $100k this month</h1>
+    <p class="hero-sub r d2">The video below is specific to you. Watch it, then hit the gray button in the video if it makes sense.</p>
+
+    <div class="loom-frame r d3">
+      <div style="position: relative; padding-bottom: 56.2500%; height: 0;"><iframe style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;" src="https://www.tella.tv/video/vid_cmpl83xnd01cl04jvc99e3old/embed?b=0&title=1&a=1&loop=0&autoPlay=true&t=0&muted=1&wt=0&o=1" allow="autoplay; fullscreen" allowtransparency></iframe></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TIMELINE -->
+<section>
+  <div class="wrap">
+    <p class="sec-eye r">The full build</p>
+    <h2 class="r">Everything we install in 2 weeks</h2>
+    <p class="sec-sub r">Week 1 gets your foundation live. Week 2 gets your first revenue in. By week 4, you have a system running at $100k/month. Here's exactly what we build.</p>
+
+    <div class="tl-outer r">
+      <div class="tl-nav" id="tlNav">
+        <div class="tl-nav-item active" data-idx="0"><div class="tl-nav-label"><span class="tl-nav-week">Week 1 · Days 1–2</span><span class="tl-nav-name">AI Brand Document</span></div></div>
+        <div class="tl-nav-item" data-idx="1"><div class="tl-nav-label"><span class="tl-nav-week">Week 1 · Days 2–3</span><span class="tl-nav-name">Personal Brand Strategy</span></div></div>
+        <div class="tl-nav-item" data-idx="2"><div class="tl-nav-label"><span class="tl-nav-week">Week 1 · Days 3–5</span><span class="tl-nav-name">Registration Page</span></div></div>
+        <div class="tl-nav-item" data-idx="3"><div class="tl-nav-label"><span class="tl-nav-week">Week 1 · Days 5–7</span><span class="tl-nav-name">Ad Scripts &amp; Show-Up Ads</span></div></div>
+        <div class="tl-nav-item" data-idx="4"><div class="tl-nav-label"><span class="tl-nav-week">Week 2 · Days 8–10</span><span class="tl-nav-name">Nurture System</span></div></div>
+        <div class="tl-nav-item" data-idx="5"><div class="tl-nav-label"><span class="tl-nav-week">Week 2 · Days 10–12</span><span class="tl-nav-name">Pitch Deck &amp; Objection Scripts</span></div></div>
+        <div class="tl-nav-item" data-idx="6"><div class="tl-nav-label"><span class="tl-nav-week">Week 2 · Days 12–14</span><span class="tl-nav-name">Post-Webinar &amp; Tracking</span></div></div>
+      </div>
+
+      <div class="tl-cards" id="tlCards">
+
+        <div class="tl-card active" data-card="0">
+          <div class="tl-card-header">
+            <div class="tl-card-icon">
+              <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+                <rect x="8" y="4" width="26" height="34" rx="3" stroke="#c9a96e" stroke-width="1.4"/>
+                <path d="M14 13h14" stroke="#c9a96e" stroke-width="1.4" stroke-linecap="round"/>
+                <path d="M14 19h14" stroke="#c9a96e" stroke-width="1.4" stroke-linecap="round"/>
+                <path d="M14 25h9" stroke="#c9a96e" stroke-width="1.4" stroke-linecap="round"/>
+                <circle cx="32" cy="32" r="7" fill="#161820" stroke="#c9a96e" stroke-width="1.3"/>
+                <path d="M29 32l2 2 4-4" stroke="#c9a96e" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="tl-card-title-wrap">
+              <p class="tl-card-week">Week 1 · Days 1–2</p>
+              <h3 class="tl-card-title">AI Brand Document</h3>
+            </div>
+          </div>
+          <ul class="tl-card-items">
+            <li>Your content, results, offer, and sales calls distilled into one master document</li>
+            <li>Every asset we build — ads, emails, pitch deck — pulls from this single source of truth</li>
+            <li>Ensures your voice stays consistent across the entire system, at scale</li>
+          </ul>
+          <span class="tl-card-tag">Foundation</span>
+        </div>
+
+        <div class="tl-card" data-card="1">
+          <div class="tl-card-header">
+            <div class="tl-card-icon">
+              <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+                <circle cx="21" cy="13" r="6" stroke="#c9a96e" stroke-width="1.4"/>
+                <path d="M7 38c0-7.732 6.268-14 14-14s14 6.268 14 14" stroke="#c9a96e" stroke-width="1.4" stroke-linecap="round"/>
+                <path d="M31 22l3 3-3 3" stroke="#c9a96e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M34 25h-6" stroke="#c9a96e" stroke-width="1.4" stroke-linecap="round"/>
+                <circle cx="34" cy="10" r="4" stroke="#c9a96e" stroke-width="1.2"/>
+                <path d="M34 8v2.5l1.5 1.5" stroke="#c9a96e" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="tl-card-title-wrap">
+              <p class="tl-card-week">Week 1 · Days 2–3</p>
+              <h3 class="tl-card-title">Personal Brand Strategy</h3>
+            </div>
+          </div>
+          <ul class="tl-card-items">
+            <li>Content system designed to attract quality traffic and warm your audience before the webinar</li>
+            <li>Works whether you're running ads or going fully organic through Instagram</li>
+            <li>By the time someone registers, they already know who you are — show-up rates go up immediately</li>
+          </ul>
+          <span class="tl-card-tag">Traffic</span>
+        </div>
+
+        <div class="tl-card" data-card="2">
+          <div class="tl-card-header">
+            <div class="tl-card-icon">
+              <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+                <rect x="5" y="6" width="32" height="24" rx="3" stroke="#c9a96e" stroke-width="1.4"/>
+                <path d="M5 12h32" stroke="#c9a96e" stroke-width="1.4"/>
+                <circle cx="10" cy="9" r="1.5" fill="#c9a96e"/>
+                <circle cx="15" cy="9" r="1.5" fill="#c9a96e"/>
+                <path d="M13 20h16M13 24h10" stroke="#c9a96e" stroke-width="1.3" stroke-linecap="round"/>
+                <path d="M17 34l-3 4h14l-3-4" stroke="#c9a96e" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M14 38h14" stroke="#c9a96e" stroke-width="1.3" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="tl-card-title-wrap">
+              <p class="tl-card-week">Week 1 · Days 3–5</p>
+              <h3 class="tl-card-title">Registration Page</h3>
+            </div>
+          </div>
+          <ul class="tl-card-items">
+            <li>Built on the same structure used to collect $119,000 in 4 days for one client</li>
+            <li>Registration page, thank-you page, and automated reminder sequence — all live</li>
+            <li>Calendar integration and full show-up automation configured end-to-end</li>
+            <li>Tracking and analytics installed across every step of the funnel</li>
+          </ul>
+          <span class="tl-card-tag">Funnel</span>
+        </div>
+
+        <div class="tl-card" data-card="3">
+          <div class="tl-card-header">
+            <div class="tl-card-icon">
+              <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+                <rect x="4" y="8" width="34" height="22" rx="3" stroke="#c9a96e" stroke-width="1.4"/>
+                <path d="M4 15h34" stroke="#c9a96e" stroke-width="1.2" stroke-dasharray="2 2"/>
+                <path d="M9 22l5-5 4 4 5-6 5 7H9z" stroke="#c9a96e" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M10 34l-2 4M32 34l2 4M14 38h14" stroke="#c9a96e" stroke-width="1.3" stroke-linecap="round"/>
+                <circle cx="33" cy="9" r="5" fill="#161820" stroke="#c9a96e" stroke-width="1.2"/>
+                <path d="M31 9l1.5 1.5L35 8" stroke="#c9a96e" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="tl-card-title-wrap">
+              <p class="tl-card-week">Week 1 · Days 5–7</p>
+              <h3 class="tl-card-title">Ad Scripts &amp; Show-Up Ads</h3>
+            </div>
+          </div>
+          <ul class="tl-card-items">
+            <li>30 ad scripts written — cold, retargeting, lookalike, interest-based — run them all and Facebook finds the winner in 48 hours</li>
+            <li>Show-Up Ads shown only to people who already registered: no CTA, pure value — by the time the webinar starts, they already trust you</li>
+            <li>Show-up rate goes up. Booking rate goes up. Close rate goes up.</li>
+          </ul>
+          <span class="tl-card-tag">Paid Traffic</span>
+        </div>
+
+        <div class="tl-card" data-card="4">
+          <div class="tl-card-header">
+            <div class="tl-card-icon">
+              <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+                <rect x="5" y="10" width="24" height="16" rx="2" stroke="#c9a96e" stroke-width="1.4"/>
+                <path d="M5 14l12 7 12-7" stroke="#c9a96e" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="14" y="22" width="23" height="14" rx="2" stroke="#c9a96e" stroke-width="1.3"/>
+                <path d="M14 26l11.5 6 11.5-6" stroke="#c9a96e" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M6 28v6M10 26v8M3 30v4" stroke="#c9a96e" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="tl-card-title-wrap">
+              <p class="tl-card-week">Week 2 · Days 8–10</p>
+              <h3 class="tl-card-title">Full Nurture System</h3>
+            </div>
+          </div>
+          <ul class="tl-card-items">
+            <li>Every email, SMS, and WhatsApp message written and sequenced — nothing left for you to figure out</li>
+            <li>Getting registrations is half the job. Getting them to show up is the other half — this is where most webinars die</li>
+            <li>Interactive lead magnets built to warm registrants and feed directly into your list</li>
+          </ul>
+          <span class="tl-card-tag">Retention</span>
+        </div>
+
+        <div class="tl-card" data-card="5">
+          <div class="tl-card-header">
+            <div class="tl-card-icon">
+              <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+                <rect x="4" y="6" width="34" height="24" rx="3" stroke="#c9a96e" stroke-width="1.4"/>
+                <path d="M4 12h34" stroke="#c9a96e" stroke-width="1.3"/>
+                <path d="M12 20h18M12 24h12" stroke="#c9a96e" stroke-width="1.3" stroke-linecap="round"/>
+                <path d="M17 32l-2 6M25 32l2 6M13 38h16" stroke="#c9a96e" stroke-width="1.3" stroke-linecap="round"/>
+                <path d="M27 18l-7 6-3-3" stroke="#c9a96e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="tl-card-title-wrap">
+              <p class="tl-card-week">Week 2 · Days 10–12</p>
+              <h3 class="tl-card-title">Pitch Deck &amp; Objection Scripts</h3>
+            </div>
+          </div>
+          <ul class="tl-card-items">
+            <li>80–100 slides: hooks, three training pillars, and a pitch transition that doesn't feel like a pitch</li>
+            <li>People are pre-sold by the time you reach the CTA — the deck does the heavy lifting</li>
+            <li>Every hard question answered in advance through FAQ and objection-handling scripts</li>
+          </ul>
+          <span class="tl-card-tag">Conversion</span>
+        </div>
+
+        <div class="tl-card" data-card="6">
+          <div class="tl-card-header">
+            <div class="tl-card-icon">
+              <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+                <path d="M6 32L14 18l6 8 5-6 5 8 6-10" stroke="#c9a96e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="4" y="6" width="34" height="28" rx="3" stroke="#c9a96e" stroke-width="1.4"/>
+                <path d="M4 10h34" stroke="#c9a96e" stroke-width="1.2"/>
+                <circle cx="8" cy="8" r="1.2" fill="#c9a96e"/>
+                <circle cx="12" cy="8" r="1.2" fill="#c9a96e"/>
+                <path d="M10 38h22M21 34v4" stroke="#c9a96e" stroke-width="1.3" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="tl-card-title-wrap">
+              <p class="tl-card-week">Week 2 · Days 12–14</p>
+              <h3 class="tl-card-title">Post-Webinar System &amp; Live Dashboard</h3>
+            </div>
+          </div>
+          <ul class="tl-card-items">
+            <li>Three separate follow-up flows for attendees, no-shows, and non-buyers — 20–30% of revenue comes from here</li>
+            <li>Most people send a replay link. We build a second funnel.</li>
+            <li>Live tracking dashboard so every Monday you know exactly where the funnel is working and where it isn't</li>
+          </ul>
+          <span class="tl-card-tag">Scale</span>
+        </div>
+
+        <div class="milestone r">
+          <div class="milestone-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="8" stroke="#c9a96e" stroke-width="1.3"/>
+              <path d="M6.5 10l2.5 2.5 4.5-5" stroke="#c9a96e" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="milestone-body">
+            <p class="milestone-title">Week 2 — First revenue in</p>
+            <p class="milestone-sub">Your webinar goes live. The system is fully built, your audience is warmed, your funnel is running. First revenue hits within 48 hours of launch.</p>
+          </div>
+        </div>
+
+        <div class="milestone milestone-big r" style="margin-top:2px; flex-direction:column; gap:20px;" id="funnelMilestone">
+          <div style="display:flex; align-items:flex-start; gap:16px;">
+            <div class="milestone-icon" style="flex-shrink:0;">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M3 16l4-6 3.5 3.5 3-4L18 16H3z" stroke="#c9a96e" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="milestone-body">
+              <p class="milestone-title">Week 4 — $100k/month run rate</p>
+              <p class="milestone-sub">With the full system optimised after the first run — follow-ups firing, ads scaled, replay funnel live — you have a predictable $100k/month machine.</p>
+            </div>
+          </div>
+          <div style="width:100%; display:flex; justify-content:center; padding:8px 0 4px;">
+            <svg id="funnelSvg" width="100%" viewBox="0 0 400 320" fill="none" style="max-width:420px; overflow:visible;">
+              <defs>
+                <filter id="goldGlow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="6" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+              <rect class="fd" x="40" y="10" width="320" height="40" rx="4" stroke="#c9a96e" stroke-width="1.3" fill="rgba(201,169,110,0.06)"/>
+              <text class="fd" x="200" y="35" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="12" fill="#c9a96e" opacity="0.9">Traffic &amp; Audience</text>
+              <path class="fd" d="M40 50 L80 100" stroke="#c9a96e" stroke-width="1.2" opacity="0.35"/>
+              <path class="fd" d="M360 50 L320 100" stroke="#c9a96e" stroke-width="1.2" opacity="0.35"/>
+              <rect class="fd" x="80" y="100" width="240" height="40" rx="4" stroke="#c9a96e" stroke-width="1.3" fill="rgba(201,169,110,0.07)"/>
+              <text class="fd" x="200" y="125" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="12" fill="#c9a96e" opacity="0.9">Registrations</text>
+              <path class="fd" d="M80 140 L120 190" stroke="#c9a96e" stroke-width="1.2" opacity="0.35"/>
+              <path class="fd" d="M320 140 L280 190" stroke="#c9a96e" stroke-width="1.2" opacity="0.35"/>
+              <rect class="fd" x="120" y="190" width="160" height="40" rx="4" stroke="#c9a96e" stroke-width="1.3" fill="rgba(201,169,110,0.09)"/>
+              <text class="fd" x="200" y="215" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="12" fill="#c9a96e" opacity="0.9">Live Webinar</text>
+              <path class="fd" d="M120 230 L168 274" stroke="#c9a96e" stroke-width="1.2" opacity="0.45"/>
+              <path class="fd" d="M280 230 L232 274" stroke="#c9a96e" stroke-width="1.2" opacity="0.45"/>
+              <path class="fd" d="M200 50 L200 98" stroke="#c9a96e" stroke-width="1" opacity="0.2" stroke-dasharray="4 4"/>
+              <path class="fd" d="M200 140 L200 188" stroke="#c9a96e" stroke-width="1" opacity="0.2" stroke-dasharray="4 4"/>
+              <path class="fd" d="M200 230 L200 272" stroke="#c9a96e" stroke-width="1.2" opacity="0.3" stroke-dasharray="4 4"/>
+              <ellipse cx="200" cy="291" rx="44" ry="18" fill="rgba(201,169,110,0.04)" filter="url(#goldGlow)"/>
+              <rect class="fd" x="148" y="274" width="104" height="34" rx="17" stroke="#c9a96e" stroke-width="1.5" fill="rgba(201,169,110,0.08)"/>
+              <text class="fd" x="200" y="296" text-anchor="middle" font-family="DM Serif Display,serif" font-size="14" fill="#c9a96e" font-weight="400">$100k / month</text>
+              <g id="funnelDots"></g>
+            </svg>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CREDIBILITY -->
+<section>
+  <div class="wrap">
+    <p class="sec-eye r">Track record</p>
+    <h2 class="r">Results we've driven for coaches</h2>
+    <p class="sec-sub r">Across B2B and B2C, different niches, different funnel types — all with proven offers.</p>
+
+    <div class="stats-grid r">
+      <div class="stat-box"><p class="stat-n">15<em>+</em></p><p class="stat-l">Coaches worked with</p></div>
+      <div class="stat-box"><p class="stat-n"><em>$</em>600k</p><p class="stat-l">Total collected across all client funnels</p></div>
+      <div class="stat-box"><p class="stat-n">B2B<em>+</em><br>B2C</p><p class="stat-l">Works across offer types and price points</p></div>
+    </div>
+
+    <div class="results r">
+      <div class="result-card"><div class="result-stripe"></div><div class="result-body"><p class="result-amt">$0–21k in 30 days</p><p class="result-detail">B2C coaching offer (ecom dropshipping) · 100% organic · stories only</p></div></div>
+      <div class="result-card"><div class="result-stripe"></div><div class="result-body"><p class="result-amt">$32.7k in 21 days — now $85k–90k/month</p><p class="result-detail">B2B consulting offer (info scaling) · 100% organic · evergreen funnel — zero paid spend</p></div></div>
+      <div class="result-card"><div class="result-stripe"></div><div class="result-body"><p class="result-amt">$51.75k collected</p><p class="result-detail">B2B consulting offer (content agency scaling) · evergreen funnel — organic + paid</p></div></div>
+    </div>
+
+    <div class="proof-header r">
+      <p class="sec-eye" style="margin-bottom:0;">Payment proof</p>
+    </div>
+
+    <div class="proof-track-wrap r">
+      <div class="proof-fade-left"></div>
+      <div class="proof-fade-right"></div>
+      <div class="proof-track" id="proofTrack">
+        <div class="proof-strip" id="proofStrip">
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578512/IMG_1063_zai3qx.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578512/IMG_1062_vh4crm.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578512/IMG_1062_1_mi1ujn.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578511/IMG_1058_3_imqokx.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578511/IMG_1060_hpfha3.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578511/IMG_1060_2_y95jxq.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578511/IMG_1058_2_gs85bi.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578511/IMG_1060_1_sicm5z.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578510/IMG_1058_1_d0ilpn.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578510/IMG_1054_wqefpp.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578510/IMG_1053_ssbhps.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578510/IMG_1058_qazdfq.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578510/IMG_1056_i17qkb.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578510/IMG_1051_gygajg.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578510/IMG_1057_lgj9lh.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578510/IMG_1046_gckbfy.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578509/IMG_1049_pmon0a.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578509/IMG_1048_kyjvbx.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578509/IMG_1061_nay2qv.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578508/IMG_1050_sdgrze.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578508/IMG_1059_cplxr5.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578508/IMG_1052_m3u3kq.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578508/IMG_1045_p21ob3.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578512/IMG_1063_zai3qx.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578512/IMG_1062_vh4crm.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578512/IMG_1062_1_mi1ujn.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578511/IMG_1058_3_imqokx.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578511/IMG_1060_hpfha3.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578511/IMG_1060_2_y95jxq.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578511/IMG_1058_2_gs85bi.jpg" loading="lazy" alt="Payment screenshot"/>
+          <img class="proof-img" src="https://res.cloudinary.com/dmhlgu6ko/image/upload/q_auto/f_auto/v1775578511/IMG_1060_1_sicm5z.jpg" loading="lazy" alt="Payment screenshot"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="proof-header r" style="margin-top:40px;">
+      <p class="sec-eye" style="margin-bottom:0;">Hear it from them</p>
+    </div>
+
+    <div class="testi-grid r">
+      <div class="testi-card">
+        <div class="testi-video">
+          <script src="https://fast.wistia.com/player.js" async></script>
+          <script src="https://fast.wistia.com/embed/xvmg61l523.js" async type="module"></script>
+          <style>wistia-player[media-id='xvmg61l523']:not(:defined){background:center/contain no-repeat url('https://fast.wistia.com/embed/medias/xvmg61l523/swatch');display:block;filter:blur(5px);padding-top:177.5%;}</style>
+          <wistia-player media-id="xvmg61l523" aspect="0.5633802816901409"></wistia-player>
+        </div>
+        <div class="testi-meta">
+          <p class="testi-name">Muheez</p>
+          <p class="testi-result">$32.7k in 21 days — now $85k–90k/month</p>
+          <p class="testi-type">B2B consulting · info scaling</p>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-video">
+          <script src="https://fast.wistia.com/player.js" async></script>
+          <script src="https://fast.wistia.com/embed/46evsgg0kp.js" async type="module"></script>
+          <style>wistia-player[media-id='46evsgg0kp']:not(:defined){background:center/contain no-repeat url('https://fast.wistia.com/embed/medias/46evsgg0kp/swatch');display:block;filter:blur(5px);padding-top:177.78%;}</style>
+          <wistia-player media-id="46evsgg0kp" aspect="0.5625"></wistia-player>
+        </div>
+        <div class="testi-meta">
+          <p class="testi-name">Amar Al Sherifi</p>
+          <p class="testi-result">$0–21k in 30 days</p>
+          <p class="testi-type">B2C coaching · ecom dropshipping</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- WHY WEBINARS -->
+<section>
+  <div class="wrap">
+    <p class="sec-eye r">Why webinars, why now</p>
+    <h2 class="r">The entire info space is moving live</h2>
+    <p class="sec-sub r">And the coaches who move first will be the ones hardest to compete with.</p>
+
+    <div class="why-prose r">
+      <p>AI is flooding every niche with generic content. Your audience is craving something it can't replicate — <strong>a real person, live, demonstrating authority in real time.</strong> A webinar is a networking event where you speak about your expertise and anyone interested watches from home. Trust built in an hour. Buyers made the same night.</p>
+      <p>Going live <strong>collapses the trust gap</strong> that static content never closes. You handle objections on the spot. You close warm leads without a five-email sequence. No manual outreach. No waiting.</p>
+    </div>
+
+    <div class="names-row r">
+      <span class="name-chip">Alex Hormozi</span>
+      <span class="name-chip">Charlie Morgan</span>
+      <span class="name-chip">Gary Vee</span>
+    </div>
+
+    <div class="why-diagram r" id="whyDiagram">
+      <div class="why-block">
+        <div class="why-icon-wrap">
+          <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+            <rect class="draw-path" x="18" y="22" width="36" height="28" rx="4" stroke="#c9a96e" stroke-width="1.5"/>
+            <circle class="draw-path" cx="28" cy="34" r="4" stroke="#c9a96e" stroke-width="1.4"/>
+            <circle class="draw-path" cx="44" cy="34" r="4" stroke="#c9a96e" stroke-width="1.4"/>
+            <path class="draw-path" d="M29 42h14" stroke="#c9a96e" stroke-width="1.4" stroke-linecap="round"/>
+            <path class="draw-path" d="M36 22v-6M30 16h12" stroke="#c9a96e" stroke-width="1.3" stroke-linecap="round"/>
+            <path class="draw-path" d="M18 38h-5M59 38h-5" stroke="#c9a96e" stroke-width="1.3" stroke-linecap="round"/>
+            <path class="draw-path" d="M26 50v6M46 50v6M22 56h28" stroke="#c9a96e" stroke-width="1.3" stroke-linecap="round"/>
+            <path class="draw-path" d="M52 18L62 8M62 18L52 8" stroke="#c9a96e" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+          </svg>
+        </div>
+        <p class="why-block-title">AI can't replace you live</p>
+        <p class="why-block-text">Generic content is everywhere. The one thing it cannot fake is you showing up, thinking on your feet, and owning a room in real time.</p>
+      </div>
+      <div class="why-block">
+        <div class="why-icon-wrap">
+          <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+            <path class="draw-path" d="M10 55V30" stroke="#c9a96e" stroke-width="1.4" stroke-linecap="round"/>
+            <path class="draw-path" d="M10 55h52" stroke="#c9a96e" stroke-width="1.4" stroke-linecap="round"/>
+            <path class="draw-path" d="M16 53L16 48L24 46L32 41L40 38L48 36L56 34" stroke="#c9a96e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 2" opacity="0.45"/>
+            <path class="draw-path" d="M16 53L24 48L32 40L40 28L48 20L56 14" stroke="#c9a96e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle class="draw-path" cx="56" cy="14" r="3" stroke="#c9a96e" stroke-width="1.3" fill="#161820"/>
+            <path class="draw-path" d="M60 10l6-6M66 10l-6-6" stroke="#c9a96e" stroke-width="1.3" stroke-linecap="round" opacity="0.6"/>
+          </svg>
+        </div>
+        <p class="why-block-title">Trust built in one hour</p>
+        <p class="why-block-text">A webinar does in 60 minutes what static content takes months to do. Your audience watches you think, respond, and deliver — and that creates buyers.</p>
+      </div>
+      <div class="why-block">
+        <div class="why-icon-wrap">
+          <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+            <rect class="draw-path" x="26" y="20" width="20" height="30" rx="2" stroke="#c9a96e" stroke-width="1.5"/>
+            <rect class="draw-path" x="10" y="32" width="16" height="18" rx="2" stroke="#c9a96e" stroke-width="1.3" opacity="0.5"/>
+            <rect class="draw-path" x="46" y="36" width="16" height="14" rx="2" stroke="#c9a96e" stroke-width="1.3" opacity="0.4"/>
+            <circle class="draw-path" cx="36" cy="14" r="5" stroke="#c9a96e" stroke-width="1.4"/>
+            <path class="draw-path" d="M33 14l2 2 4-4" stroke="#c9a96e" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="draw-path" d="M20 50h32" stroke="#c9a96e" stroke-width="1.4" stroke-linecap="round"/>
+            <path class="draw-path" d="M10 50h6M56 50h6" stroke="#c9a96e" stroke-width="1.3" stroke-linecap="round" opacity="0.5"/>
+          </svg>
+        </div>
+        <p class="why-block-title">First mover wins the niche</p>
+        <p class="why-block-text">The coach who goes live first becomes the authority everyone else is measured against. The ones who wait become the comparison you're already ahead of.</p>
+      </div>
+    </div>
+
+    <div class="why-prose r">
+      <p>All of them are pushing live events because <strong>live is where authority becomes undeniable.</strong> The coaches who launch now will be ahead of every competitor still posting static content and hoping the algorithm converts for them.</p>
+      <p><strong>The window is open. It won't stay open forever.</strong></p>
+    </div>
+
+    <span class="why-tail r">The gray button at the bottom right of the video above is where this starts for you.</span>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <span class="f-brand">Al<em>core</em></span>
+    <span class="f-note">Built for Vera &nbsp;·&nbsp; <span id="yr"></span></span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  const cards = document.querySelectorAll('[data-card]');
+  const navItems = document.querySelectorAll('.tl-nav-item');
+
+  function setActive(idx) {
+    cards.forEach((c, i) => c.classList.toggle('active', i === idx));
+    navItems.forEach((n, i) => n.classList.toggle('active', i === idx));
+  }
+
+  navItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const idx = parseInt(item.dataset.idx);
+      setActive(idx);
+      cards[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
+
+  const cardObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const idx = parseInt(entry.target.dataset.card);
+        setActive(idx);
+      }
+    });
+  }, { threshold: 0.45, rootMargin: '-10% 0px -35% 0px' });
+
+  cards.forEach(c => cardObserver.observe(c));
+
+  const funnelMilestone = document.getElementById('funnelMilestone');
+  if (funnelMilestone) {
+    let funnelActive = false;
+    let animFrame;
+    const dotsLayer = document.getElementById('funnelDots');
+    const NS = 'http://www.w3.org/2000/svg';
+
+    const xSpreads = [
+      [160,170,180,190,200,215,230],
+      [170,182,194,206,218,0,0],
+      [176,190,204,218,0,0,0],
+      [192,208,0,0,0,0,0],
+    ];
+
+    function easeInOut(t) { return t < 0.5 ? 2*t*t : -1+(4-2*t)*t; }
+    function lerp(a,b,t) { return a+(b-a)*t; }
+
+    class FunnelDot {
+      constructor(idx) {
+        this.idx = idx; this.dead = false; this.phase = 0; this.phaseT = 0;
+        this.phaseDur = [1800,1400,1600,1400,800];
+        this.elapsed = -(idx * 240); this.culled = false; this.burstDone = false;
+        this.el = document.createElementNS(NS,'circle');
+        this.el.setAttribute('r','4'); this.el.setAttribute('fill','#c9a96e'); this.el.setAttribute('opacity','0');
+        dotsLayer.appendChild(this.el);
+        this.glow = document.createElementNS(NS,'circle');
+        this.glow.setAttribute('r','8'); this.glow.setAttribute('fill','rgba(201,169,110,0.15)'); this.glow.setAttribute('opacity','0');
+        dotsLayer.insertBefore(this.glow, this.el);
+        this.bursts = [];
+      }
+      getX(phase,t) {
+        if (phase===0) return lerp(xSpreads[0][this.idx],xSpreads[0][this.idx],t);
+        if (phase===1) { const to=this.idx<5?xSpreads[1][this.idx]:200; return lerp(xSpreads[0][this.idx],to,easeInOut(t)); }
+        if (phase===2) { const f=this.idx<5?xSpreads[1][this.idx]:200,to=this.idx<4?xSpreads[2][this.idx]:200; return lerp(f,to,easeInOut(t)); }
+        if (phase===3) { const f=this.idx<4?xSpreads[2][this.idx]:200,to=this.idx<2?xSpreads[3][this.idx]:200; return lerp(f,to,easeInOut(t)); }
+        if (phase===4) return this.idx<2?xSpreads[3][this.idx]:200;
+        return 200;
+      }
+      getY(phase,t) {
+        const m=[[-20,10],[10,100],[100,190],[190,274],[274,291]];
+        const [a,b]=m[phase]||[291,291]; return lerp(a,b,easeInOut(t));
+      }
+      isCulled(phase) {
+        if (phase>=2&&this.idx>=5) return true;
+        if (phase>=3&&this.idx>=4) return true;
+        if (phase>=4&&this.idx>=2) return true;
+        return false;
+      }
+      update(dt) {
+        this.elapsed+=dt; if (this.elapsed<0) return; if (this.dead) return;
+        this.phaseT+=dt;
+        if (this.phaseT>=this.phaseDur[this.phase]) {
+          this.phaseT-=this.phaseDur[this.phase]; this.phase++;
+          if (this.isCulled(this.phase)) { this.culled=true; this.el.setAttribute('opacity',0); this.glow.setAttribute('opacity',0); }
+        }
+        if (this.phase>4) { this.dead=true; this.destroy(); return; }
+        if (this.culled&&this.phase>=2) return;
+        const t=Math.min(this.phaseT/this.phaseDur[this.phase],1);
+        const x=this.getX(this.phase,t), y=this.getY(this.phase,t);
+        let op=1;
+        if (this.elapsed<300) op=this.elapsed/300;
+        if (this.phase===4&&t>0.6) op=Math.max(0,1-(t-0.6)/0.4);
+        const rM=[4,4,3.5,3,2.5]; const r=rM[this.phase]||2.5;
+        this.el.setAttribute('cx',x); this.el.setAttribute('cy',y); this.el.setAttribute('r',r); this.el.setAttribute('opacity',op*0.88);
+        this.glow.setAttribute('cx',x); this.glow.setAttribute('cy',y); this.glow.setAttribute('r',r*2.2); this.glow.setAttribute('opacity',op*0.25);
+        if (this.phase===4&&!this.burstDone&&this.idx<2) {
+          this.burstDone=true;
+          const sX=this.idx===0?148:252, dir=this.idx===0?-1:1;
+          for (let i=0;i<2;i++) {
+            const el=document.createElementNS(NS,'text');
+            el.textContent='$'; el.setAttribute('text-anchor','middle');
+            el.setAttribute('font-family','DM Serif Display, serif'); el.setAttribute('font-size','18');
+            el.setAttribute('fill','#c9a96e'); el.setAttribute('opacity','0');
+            dotsLayer.appendChild(el);
+            globalBursts.push({el,life:-(i*500),startX:sX,startY:312,driftX:dir*(24+i*12)});
+          }
+        }
+      }
+      destroy() {
+        if (this.el.parentNode) this.el.parentNode.removeChild(this.el);
+        if (this.glow.parentNode) this.glow.parentNode.removeChild(this.glow);
+      }
+    }
+
+    let dots=[], globalBursts=[], lastTime=null, waveCooldown=0;
+    const WAVE_GAP=3200;
+
+    function updateGlobalBursts(dt) {
+      globalBursts.forEach(b => {
+        b.life+=dt; if (b.life<0) return;
+        const riseY=b.startY-b.life*0.05;
+        const driftX=b.startX+b.driftX*Math.min(b.life/800,1);
+        const sway=Math.sin(b.life*0.0015)*4;
+        const op=b.life<300?b.life/300:Math.max(0,1-(b.life-300)/5000);
+        b.el.setAttribute('x',driftX+sway); b.el.setAttribute('y',riseY); b.el.setAttribute('opacity',op*0.9);
+      });
+      globalBursts=globalBursts.filter(b => {
+        if (b.life>5400) { if (b.el.parentNode) b.el.parentNode.removeChild(b.el); return false; }
+        return true;
+      });
+    }
+
+    function spawnWave() { for (let i=0;i<7;i++) dots.push(new FunnelDot(i)); }
+
+    function animLoop(ts) {
+      if (!funnelActive) return;
+      if (!lastTime) lastTime=ts;
+      const dt=Math.min(ts-lastTime,50); lastTime=ts;
+      waveCooldown-=dt;
+      if (waveCooldown<=0) { spawnWave(); waveCooldown=WAVE_GAP; }
+      dots.forEach(d=>d.update(dt));
+      dots=dots.filter(d=>!d.dead);
+      updateGlobalBursts(dt);
+      animFrame=requestAnimationFrame(animLoop);
+    }
+
+    function startFunnel() {
+      if (funnelActive) return; funnelActive=true;
+      document.querySelectorAll('#funnelSvg .fd').forEach(el=>el.classList.add('drawn'));
+      lastTime=null; waveCooldown=0; animFrame=requestAnimationFrame(animLoop);
+    }
+
+    function stopFunnel() {
+      funnelActive=false; if (animFrame) cancelAnimationFrame(animFrame);
+      dots.forEach(d=>d.destroy()); dots=[];
+      globalBursts.forEach(b=>{if(b.el.parentNode)b.el.parentNode.removeChild(b.el);}); globalBursts=[];
+      lastTime=null;
+    }
+
+    const funnelObserver=new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{ if (entry.isIntersecting) startFunnel(); else stopFunnel(); });
+    },{threshold:0.25});
+    funnelObserver.observe(funnelMilestone);
+  }
+
+  const whyObserver=new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if (entry.isIntersecting) {
+        entry.target.querySelectorAll('.why-block').forEach((b,i)=>setTimeout(()=>b.classList.add('drawn'),i*180));
+        whyObserver.unobserve(entry.target);
+      }
+    });
+  },{threshold:0.2});
+  const whyDiagram=document.getElementById('whyDiagram');
+  if (whyDiagram) whyObserver.observe(whyDiagram);
+
+  const track=document.getElementById('proofTrack');
+  if (track) {
+    let isDown=false,startX,scrollLeft;
+    track.addEventListener('mousedown',e=>{isDown=true;track.classList.add('dragging');startX=e.pageX-track.offsetLeft;scrollLeft=track.scrollLeft;});
+    track.addEventListener('mouseleave',()=>{isDown=false;track.classList.remove('dragging');});
+    track.addEventListener('mouseup',()=>{isDown=false;track.classList.remove('dragging');});
+    track.addEventListener('mousemove',e=>{if(!isDown)return;e.preventDefault();const x=e.pageX-track.offsetLeft;track.scrollLeft=scrollLeft-(x-startX)*1.5;});
+  }
+
+  const revealObserver=new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');revealObserver.unobserve(e.target);}});
+  },{threshold:0.08});
+  document.querySelectorAll('.r').forEach(el=>revealObserver.observe(el));
+</script>
+
+</body>
+</html>
+
+
